@@ -1,0 +1,9 @@
+{
+  "uniqueId": "prod",
+  "environment": "prod",
+  "orgId": "o-example0000",
+  "managementAccountId": "111122223333",
+  "memberRoleTargets": ["r-demo"],
+  "enableAnalytics": true,
+  "alarmEmail": "case-insights@example.com"
+}

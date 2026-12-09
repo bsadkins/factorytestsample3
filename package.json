@@ -1,0 +1,31 @@
+{
+  "name": "case-insights",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=20.19.0" },
+  "scripts": {
+    "lint": "eslint --max-warnings=0 bin lib test/cdk",
+    "typecheck": "tsc --noEmit",
+    "test:cdk": "tsx --test test/cdk/*.test.ts",
+    "synth:validate": "cdk synth --quiet --output cdk.out-verify -c verifyAll=true",
+    "lint:python": "python -m ruff check src scripts test",
+    "typecheck:python": "python -m mypy src scripts",
+    "test:python": "python -m pytest",
+    "verify": "bash scripts/verify.sh"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "aws-cdk-lib": "2.278.0",
+    "cdk-nag": "2.38.2",
+    "constructs": "10.6.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/node": "20.19.43",
+    "aws-cdk": "2.1149.0",
+    "eslint": "9.39.5",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0"
+  }
+}

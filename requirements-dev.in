@@ -1,0 +1,10 @@
+-r requirements.in
+-c requirements.txt
+boto3-stubs[dynamodb,s3,sqs]==1.42.10
+moto[dynamodb,s3,sqs,sts]==5.1.18
+mypy==1.19.1
+pandas==2.3.3
+pandas-stubs==2.3.3.251219
+pytest==9.0.2
+pytest-cov==7.0.0
+ruff==0.14.10

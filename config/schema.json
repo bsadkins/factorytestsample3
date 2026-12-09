@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Case Insights environment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["uniqueId", "orgId", "managementAccountId", "environment", "memberRoleTargets"],
+  "properties": {
+    "uniqueId": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,9}[a-z0-9]$|^[a-z]$" },
+    "orgId": { "type": "string", "pattern": "^o-[a-z0-9]{10,32}$" },
+    "managementAccountId": { "type": "string", "pattern": "^[0-9]{12}$" },
+    "region": { "type": "string", "pattern": "^(us|eu|ap|sa|ca|me|af|il|mx)-[a-z]+-[0-9]$", "default": "us-east-1" },
+    "environment": { "enum": ["dev", "prod"] },
+    "enableAnalytics": { "type": "boolean", "default": false },
+    "enableMcp": { "type": "boolean", "default": false },
+    "memberRoleTargets": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^(r-[a-z0-9]{4,32}|ou-[a-z0-9]{4,32}-[a-z0-9]{8,32})$" }
+    },
+    "bedrockModelId": {
+      "enum": ["global.anthropic.claude-haiku-4-5-20251001-v1:0", "global.anthropic.claude-sonnet-4-5-20250929-v1:0"],
+      "default": "global.anthropic.claude-haiku-4-5-20251001-v1:0"
+    },
+    "bedrockMaxTokens": { "type": "integer", "minimum": 256, "maximum": 64000, "default": 1000 },
+    "bedrockMaxConcurrency": { "type": "integer", "minimum": 3, "maximum": 250, "default": 5 },
+    "lookbackMonths": { "type": "integer", "minimum": 1, "maximum": 12, "default": 12 },
+    "rawRetentionDays": { "type": "integer", "minimum": 17, "maximum": 365, "default": 30 },
+    "logRetentionDays": {
+      "enum": [1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653],
+      "default": 90
+    },
+    "alarmEmail": { "type": "string", "maxLength": 254, "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$" },
+    "mcpAllowedPrincipals": {
+      "type": "array", "uniqueItems": true, "default": [],
+      "items": { "type": "string", "pattern": "^arn:aws:iam::[0-9]{12}:(role|user)/[a-zA-Z0-9+=,.@_/-]+$" }
+    },
+    "mcpCorsAllowedOrigins": {
+      "type": "array", "uniqueItems": true, "default": [],
+      "items": { "type": "string", "pattern": "^https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?$" }
+    },
+    "athenaBytesScannedCutoff": { "type": "integer", "minimum": 10485760, "maximum": 1099511627776, "default": 1073741824 },
+    "cleanupMinAgeDays": { "type": "integer", "minimum": 16, "maximum": 364, "default": 16 },
+    "maxReceiveCount": { "type": "integer", "minimum": 2, "maximum": 100, "default": 5 },
+    "schedules": {
+      "type": "object", "default": {}, "additionalProperties": false,
+      "properties": {
+        "accountLookup": { "$ref": "#/definitions/dailySchedule", "default": "cron(0 0 * * ? *)" },
+        "cleanup": { "$ref": "#/definitions/dailySchedule", "default": "cron(0 6 * * ? *)" },
+        "crawler": { "$ref": "#/definitions/dailySchedule", "default": "cron(0 9 * * ? *)" }
+      }
+    }
+  },
+  "definitions": {
+    "dailySchedule": { "type": "string", "pattern": "^cron\\(([0-5]?[0-9]) ([01]?[0-9]|2[0-3]) \\* \\* \\? \\*\\)$" }
+  }
+}

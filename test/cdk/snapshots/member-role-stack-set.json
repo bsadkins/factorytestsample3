@@ -1,0 +1,83 @@
+{
+  "Resources": {
+    "MemberRoles": {
+      "Type": "AWS::CloudFormation::StackSet",
+      "Properties": {
+        "AutoDeployment": {
+          "Enabled": true,
+          "RetainStacksOnAccountRemoval": false
+        },
+        "CallAs": "SELF",
+        "Capabilities": [
+          "CAPABILITY_NAMED_IAM"
+        ],
+        "Description": "Read-only AWS Support access for targeted member accounts.",
+        "ManagedExecution": {
+          "Active": true
+        },
+        "OperationPreferences": {
+          "ConcurrencyMode": "SOFT_FAILURE_TOLERANCE",
+          "FailureTolerancePercentage": 5,
+          "MaxConcurrentPercentage": 20
+        },
+        "PermissionModel": "SERVICE_MANAGED",
+        "StackInstancesGroup": [
+          {
+            "DeploymentTargets": {
+              "OrganizationalUnitIds": [
+                "r-demo"
+              ]
+            },
+            "Regions": [
+              "us-east-1"
+            ]
+          }
+        ],
+        "StackSetName": "CaseInsights-MemberRole-fixture",
+        "TemplateBody": "{\"AWSTemplateFormatVersion\":\"2010-09-09\",\"Description\":\"Read-only AWS Support access for a single Case Insights management deployment.\",\"Resources\":{\"SupportCaseRole\":{\"Type\":\"AWS::IAM::Role\",\"Properties\":{\"RoleName\":\"Support-Case-Analysis-Role-fixture\",\"MaxSessionDuration\":3600,\"AssumeRolePolicyDocument\":{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"sts:AssumeRole\",\"Principal\":{\"AWS\":{\"Fn::Sub\":\"arn:${AWS::Partition}:iam::111122223333:root\"}},\"Condition\":{\"StringEquals\":{\"aws:PrincipalOrgID\":\"o-fixture0000\"},\"ArnEquals\":{\"aws:PrincipalArn\":[{\"Fn::Sub\":\"arn:${AWS::Partition}:iam::111122223333:role/CaseInsights-case_retrieval-fixture\"},{\"Fn::Sub\":\"arn:${AWS::Partition}:iam::111122223333:role/CaseInsights-case_annotation-fixture\"}]}}}]},\"Policies\":[{\"PolicyName\":\"ReadSupportCases\",\"PolicyDocument\":{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"support:DescribeCases\",\"support:DescribeCommunications\"],\"Resource\":\"*\"}]}}]}}}}"
+      }
+    }
+  },
+  "Outputs": {
+    "MemberStackSetName": {
+      "Value": "CaseInsights-MemberRole-fixture"
+    },
+    "MemberRoleName": {
+      "Value": "Support-Case-Analysis-Role-fixture"
+    }
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Type": "AWS::SSM::Parameter::Value<String>",
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+    }
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5"
+                  ],
+                  {
+                    "Ref": "BootstrapVersion"
+                  }
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+        }
+      ]
+    }
+  }
+}
