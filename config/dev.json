@@ -1,0 +1,7 @@
+{
+  "uniqueId": "dev",
+  "environment": "dev",
+  "orgId": "o-example0000",
+  "managementAccountId": "111122223333",
+  "memberRoleTargets": ["r-demo"]
+}

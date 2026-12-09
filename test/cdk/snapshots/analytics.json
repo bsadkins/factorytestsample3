@@ -1,0 +1,805 @@
+{
+  "Resources": {
+    "AnalyticsResultsBB93A8DC": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "BucketKeyEnabled": true,
+              "ServerSideEncryptionByDefault": {
+                "KMSMasterKeyID": {
+                  "Fn::ImportValue": "OptionalFixtureCore:ExportsOutputFnGetAttStorageKeyBAA9457BArn746704A7"
+                },
+                "SSEAlgorithm": "aws:kms"
+              }
+            }
+          ]
+        },
+        "BucketName": "ci-athena-results-fixture-111122223333-us-east-1",
+        "LifecycleConfiguration": {
+          "Rules": [
+            {
+              "ExpirationInDays": 30,
+              "NoncurrentVersionExpiration": {
+                "NoncurrentDays": 30
+              },
+              "Status": "Enabled"
+            }
+          ]
+        },
+        "LoggingConfiguration": {
+          "DestinationBucketName": {
+            "Fn::ImportValue": "OptionalFixtureCore:ExportsOutputRefStorageAccessLogs96FB524C97EB54D9"
+          },
+          "LogFilePrefix": "athena-results/"
+        },
+        "OwnershipControls": {
+          "Rules": [
+            {
+              "ObjectOwnership": "BucketOwnerEnforced"
+            }
+          ]
+        },
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true
+        },
+        "VersioningConfiguration": {
+          "Status": "Enabled"
+        }
+      },
+      "UpdateReplacePolicy": "Retain",
+      "DeletionPolicy": "Retain"
+    },
+    "AnalyticsResultsPolicy61830A0E": {
+      "Type": "AWS::S3::BucketPolicy",
+      "Properties": {
+        "Bucket": {
+          "Ref": "AnalyticsResultsBB93A8DC"
+        },
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "s3:*",
+              "Condition": {
+                "Bool": {
+                  "aws:SecureTransport": "false"
+                }
+              },
+              "Effect": "Deny",
+              "Principal": {
+                "AWS": "*"
+              },
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "AnalyticsResultsBB93A8DC",
+                    "Arn"
+                  ]
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "AnalyticsResultsBB93A8DC",
+                          "Arn"
+                        ]
+                      },
+                      "/*"
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
+          "Version": "2012-10-17"
+        }
+      }
+    },
+    "AnalyticsCatalogDatabase2B752FB2": {
+      "Type": "AWS::Glue::Database",
+      "Properties": {
+        "CatalogId": "111122223333",
+        "DatabaseInput": {
+          "Description": "Processed AWS Support case insights",
+          "Name": "case_insights_fixture"
+        }
+      },
+      "UpdateReplacePolicy": "Retain",
+      "DeletionPolicy": "Retain"
+    },
+    "AnalyticsCaseTableBED70760": {
+      "Type": "AWS::Glue::Table",
+      "Properties": {
+        "CatalogId": "111122223333",
+        "DatabaseName": {
+          "Ref": "AnalyticsCatalogDatabase2B752FB2"
+        },
+        "TableInput": {
+          "Name": "case_summary",
+          "Parameters": {
+            "EXTERNAL": "TRUE",
+            "classification": "json"
+          },
+          "PartitionKeys": [
+            {
+              "Name": "account_number",
+              "Type": "string"
+            },
+            {
+              "Name": "case_number",
+              "Type": "string"
+            }
+          ],
+          "StorageDescriptor": {
+            "Columns": [
+              {
+                "Name": "caseid",
+                "Type": "string"
+              },
+              {
+                "Name": "displayid",
+                "Type": "string"
+              },
+              {
+                "Name": "subject",
+                "Type": "string"
+              },
+              {
+                "Name": "servicecode",
+                "Type": "string"
+              },
+              {
+                "Name": "categorycode",
+                "Type": "string"
+              },
+              {
+                "Name": "severitycode",
+                "Type": "string"
+              },
+              {
+                "Name": "submittedby",
+                "Type": "string"
+              },
+              {
+                "Name": "timecreated",
+                "Type": "string"
+              },
+              {
+                "Name": "case_retrieval_date",
+                "Type": "string"
+              },
+              {
+                "Name": "case_summary",
+                "Type": "string"
+              },
+              {
+                "Name": "rca_category",
+                "Type": "string"
+              },
+              {
+                "Name": "rca_reason",
+                "Type": "string"
+              },
+              {
+                "Name": "rca_retrieval_date",
+                "Type": "string"
+              },
+              {
+                "Name": "lifecycle_category",
+                "Type": "string"
+              },
+              {
+                "Name": "lifecycle_reason",
+                "Type": "string"
+              },
+              {
+                "Name": "lifecycle_retrieval_date",
+                "Type": "string"
+              },
+              {
+                "Name": "model_id",
+                "Type": "string"
+              },
+              {
+                "Name": "prompt_version",
+                "Type": "string"
+              }
+            ],
+            "InputFormat": "org.apache.hadoop.mapred.TextInputFormat",
+            "Location": {
+              "Fn::Join": [
+                "",
+                [
+                  "s3://",
+                  {
+                    "Fn::ImportValue": "OptionalFixtureCore:ExportsOutputRefStorageProcessedA33E9072E985068E"
+                  }
+                ]
+              ]
+            },
+            "OutputFormat": "org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat",
+            "SerdeInfo": {
+              "Parameters": {
+                "case.insensitive": "true",
+                "ignore.malformed.json": "false"
+              },
+              "SerializationLibrary": "org.openx.data.jsonserde.JsonSerDe"
+            }
+          },
+          "TableType": "EXTERNAL_TABLE"
+        }
+      },
+      "UpdateReplacePolicy": "Retain",
+      "DeletionPolicy": "Retain"
+    },
+    "AnalyticsWorkgroup6A4A8884": {
+      "Type": "AWS::Athena::WorkGroup",
+      "Properties": {
+        "Name": "CaseInsights-fixture",
+        "RecursiveDeleteOption": false,
+        "State": "ENABLED",
+        "WorkGroupConfiguration": {
+          "BytesScannedCutoffPerQuery": 1073741824,
+          "EnforceWorkGroupConfiguration": true,
+          "EngineVersion": {
+            "SelectedEngineVersion": "Athena engine version 3"
+          },
+          "PublishCloudWatchMetricsEnabled": true,
+          "ResultConfiguration": {
+            "EncryptionConfiguration": {
+              "EncryptionOption": "SSE_KMS",
+              "KmsKey": {
+                "Fn::ImportValue": "OptionalFixtureCore:ExportsOutputFnGetAttStorageKeyBAA9457BArn746704A7"
+              }
+            },
+            "ExpectedBucketOwner": "111122223333",
+            "OutputLocation": {
+              "Fn::Join": [
+                "",
+                [
+                  "s3://",
+                  {
+                    "Ref": "AnalyticsResultsBB93A8DC"
+                  },
+                  "/queries/"
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "UpdateReplacePolicy": "Retain",
+      "DeletionPolicy": "Retain"
+    },
+    "AnalyticsCrawlerRoleFA0E7B69": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "glue.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        }
+      },
+      "Metadata": {
+        "cdk_nag": {
+          "rules_to_suppress": [
+            {
+              "reason": "A crawler enumerates dynamic partitions and writes to Glue-managed log streams. Access is limited to the processed bucket, fixed catalog hierarchy and crawler log group.",
+              "id": "AwsSolutions-IAM5"
+            }
+          ]
+        }
+      }
+    },
+    "AnalyticsCrawlerRoleDefaultPolicy7BE24BCF": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "s3:GetBucketLocation",
+                "s3:ListBucket"
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "OptionalFixtureCore:ExportsOutputFnGetAttStorageProcessedA33E9072ArnD35354BE"
+              }
+            },
+            {
+              "Action": "s3:GetObject",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    {
+                      "Fn::ImportValue": "OptionalFixtureCore:ExportsOutputFnGetAttStorageProcessedA33E9072ArnD35354BE"
+                    },
+                    "/account_number=*/case_number=*/data.json"
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": "kms:Decrypt",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "OptionalFixtureCore:ExportsOutputFnGetAttStorageKeyBAA9457BArn746704A7"
+              }
+            },
+            {
+              "Action": [
+                "glue:BatchCreatePartition",
+                "glue:BatchGetPartition",
+                "glue:BatchUpdatePartition",
+                "glue:CreatePartition",
+                "glue:GetDatabase",
+                "glue:GetPartitions",
+                "glue:GetTable",
+                "glue:UpdatePartition"
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":glue:us-east-1:111122223333:catalog"
+                    ]
+                  ]
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":glue:us-east-1:111122223333:database/case_insights_fixture"
+                    ]
+                  ]
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":glue:us-east-1:111122223333:table/case_insights_fixture/case_summary"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "Action": [
+                "logs:AssociateKmsKey",
+                "logs:CreateLogGroup"
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":logs:us-east-1:111122223333:log-group:/aws-glue/crawlers"
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": [
+                "logs:CreateLogStream",
+                "logs:PutLogEvents"
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":logs:us-east-1:111122223333:log-group:/aws-glue/crawlers:log-stream:*"
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": [
+                "kms:Decrypt",
+                "kms:Encrypt",
+                "kms:GenerateDataKey*",
+                "kms:ReEncrypt*"
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "AnalyticsCrawlerLogKey289DBE89",
+                  "Arn"
+                ]
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "PolicyName": "AnalyticsCrawlerRoleDefaultPolicy7BE24BCF",
+        "Roles": [
+          {
+            "Ref": "AnalyticsCrawlerRoleFA0E7B69"
+          }
+        ]
+      },
+      "Metadata": {
+        "cdk_nag": {
+          "rules_to_suppress": [
+            {
+              "reason": "A crawler enumerates dynamic partitions and writes to Glue-managed log streams. Access is limited to the processed bucket, fixed catalog hierarchy and crawler log group.",
+              "id": "AwsSolutions-IAM5"
+            }
+          ]
+        }
+      }
+    },
+    "AnalyticsCrawlerLogRetention2691C583": {
+      "Type": "Custom::LogRetention",
+      "Properties": {
+        "ServiceToken": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A",
+            "Arn"
+          ]
+        },
+        "LogGroupName": "/aws-glue/crawlers",
+        "RetentionInDays": 90,
+        "RemovalPolicy": "retain"
+      }
+    },
+    "AnalyticsCrawlerLogKey289DBE89": {
+      "Type": "AWS::KMS::Key",
+      "Properties": {
+        "EnableKeyRotation": true,
+        "KeyPolicy": {
+          "Statement": [
+            {
+              "Action": "kms:*",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":iam::111122223333:root"
+                    ]
+                  ]
+                }
+              },
+              "Resource": "*"
+            },
+            {
+              "Action": [
+                "kms:Decrypt",
+                "kms:DescribeKey",
+                "kms:Encrypt",
+                "kms:GenerateDataKey*",
+                "kms:ReEncrypt*"
+              ],
+              "Condition": {
+                "ArnEquals": {
+                  "kms:EncryptionContext:aws:logs:arn": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":logs:us-east-1:111122223333:log-group:/aws-glue/crawlers"
+                      ]
+                    ]
+                  }
+                }
+              },
+              "Effect": "Allow",
+              "Principal": {
+                "Service": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "logs.us-east-1.",
+                      {
+                        "Ref": "AWS::URLSuffix"
+                      }
+                    ]
+                  ]
+                }
+              },
+              "Resource": "*"
+            }
+          ],
+          "Version": "2012-10-17"
+        }
+      },
+      "UpdateReplacePolicy": "Retain",
+      "DeletionPolicy": "Retain"
+    },
+    "AnalyticsCrawlerSecurity0BAD8D81": {
+      "Type": "AWS::Glue::SecurityConfiguration",
+      "Properties": {
+        "EncryptionConfiguration": {
+          "CloudWatchEncryption": {
+            "CloudWatchEncryptionMode": "SSE-KMS",
+            "KmsKeyArn": {
+              "Fn::GetAtt": [
+                "AnalyticsCrawlerLogKey289DBE89",
+                "Arn"
+              ]
+            }
+          }
+        },
+        "Name": "CaseInsights-Crawler-fixture"
+      }
+    },
+    "AnalyticsPartitionCrawler083B9F6C": {
+      "Type": "AWS::Glue::Crawler",
+      "Properties": {
+        "Configuration": "{\"Version\":1,\"CrawlerOutput\":{\"Partitions\":{\"AddOrUpdateBehavior\":\"InheritFromTable\"}}}",
+        "CrawlerSecurityConfiguration": {
+          "Ref": "AnalyticsCrawlerSecurity0BAD8D81"
+        },
+        "DatabaseName": {
+          "Ref": "AnalyticsCatalogDatabase2B752FB2"
+        },
+        "Name": "case-insights-partition-crawler-fixture",
+        "Role": {
+          "Fn::GetAtt": [
+            "AnalyticsCrawlerRoleFA0E7B69",
+            "Arn"
+          ]
+        },
+        "Schedule": {
+          "ScheduleExpression": "cron(0 9 * * ? *)"
+        },
+        "SchemaChangePolicy": {
+          "DeleteBehavior": "LOG",
+          "UpdateBehavior": "LOG"
+        },
+        "Targets": {
+          "CatalogTargets": [
+            {
+              "DatabaseName": "case_insights_fixture",
+              "Tables": [
+                "case_summary"
+              ]
+            }
+          ]
+        }
+      },
+      "DependsOn": [
+        "AnalyticsCaseTableBED70760",
+        "AnalyticsCrawlerLogRetention2691C583"
+      ]
+    },
+    "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition"
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+              ]
+            ]
+          }
+        ]
+      },
+      "Metadata": {
+        "cdk_nag": {
+          "rules_to_suppress": [
+            {
+              "reason": "CDK owns and uses the standard Lambda execution logging policy for its retention provider.",
+              "id": "AwsSolutions-IAM4"
+            },
+            {
+              "reason": "The CDK retention provider is generic; its custom resource target is exactly the AWS-defined crawler log group.",
+              "id": "AwsSolutions-IAM5"
+            },
+            {
+              "reason": "CDK supplies the runtime for the crawler log-retention provider.",
+              "id": "AwsSolutions-L1"
+            }
+          ]
+        }
+      }
+    },
+    "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "logs:DeleteRetentionPolicy",
+                "logs:PutRetentionPolicy"
+              ],
+              "Effect": "Allow",
+              "Resource": "*"
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "PolicyName": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB",
+        "Roles": [
+          {
+            "Ref": "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB"
+          }
+        ]
+      },
+      "Metadata": {
+        "cdk_nag": {
+          "rules_to_suppress": [
+            {
+              "reason": "CDK owns and uses the standard Lambda execution logging policy for its retention provider.",
+              "id": "AwsSolutions-IAM4"
+            },
+            {
+              "reason": "The CDK retention provider is generic; its custom resource target is exactly the AWS-defined crawler log group.",
+              "id": "AwsSolutions-IAM5"
+            },
+            {
+              "reason": "CDK supplies the runtime for the crawler log-retention provider.",
+              "id": "AwsSolutions-L1"
+            }
+          ]
+        }
+      }
+    },
+    "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aFD4BFC8A": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Handler": "index.handler",
+        "Runtime": "nodejs24.x",
+        "Timeout": 900,
+        "Code": {
+          "S3Bucket": "cdk-hnb659fds-assets-111122223333-us-east-1",
+          "S3Key": "<asset>.zip"
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB",
+            "Arn"
+          ]
+        }
+      },
+      "DependsOn": [
+        "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRoleDefaultPolicyADDA7DEB",
+        "LogRetentionaae0aa3c5b4d4f87b02d85b201efdd8aServiceRole9741ECFB"
+      ],
+      "Metadata": {
+        "cdk_nag": {
+          "rules_to_suppress": [
+            {
+              "reason": "CDK owns and uses the standard Lambda execution logging policy for its retention provider.",
+              "id": "AwsSolutions-IAM4"
+            },
+            {
+              "reason": "The CDK retention provider is generic; its custom resource target is exactly the AWS-defined crawler log group.",
+              "id": "AwsSolutions-IAM5"
+            },
+            {
+              "reason": "CDK supplies the runtime for the crawler log-retention provider.",
+              "id": "AwsSolutions-L1"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "AthenaDatabase": {
+      "Value": "case_insights_fixture"
+    },
+    "AthenaWorkGroup": {
+      "Value": "CaseInsights-fixture"
+    },
+    "AthenaResultsBucket": {
+      "Value": {
+        "Ref": "AnalyticsResultsBB93A8DC"
+      }
+    },
+    "GlueCrawler": {
+      "Value": "case-insights-partition-crawler-fixture"
+    },
+    "ExportsOutputFnGetAttAnalyticsResultsBB93A8DCArn7AAF1928": {
+      "Value": {
+        "Fn::GetAtt": [
+          "AnalyticsResultsBB93A8DC",
+          "Arn"
+        ]
+      },
+      "Export": {
+        "Name": "OptionalFixtureAnalytics:ExportsOutputFnGetAttAnalyticsResultsBB93A8DCArn7AAF1928"
+      }
+    }
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Type": "AWS::SSM::Parameter::Value<String>",
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+    }
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5"
+                  ],
+                  {
+                    "Ref": "BootstrapVersion"
+                  }
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+        }
+      ]
+    }
+  }
+}

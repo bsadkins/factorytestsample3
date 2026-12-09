@@ -1,0 +1,51 @@
+flowchart TB
+  subgraph Organisation["AWS Organisation"]
+    direction TB
+    Members["Member accounts: scoped role and AWS Support API"]
+    subgraph Management["Management account"]
+      direction TB
+      Set["CloudFormation StackSet"]
+      Daily["EventBridge Scheduler"]
+      Lookup["1. Account lookup"]
+      Accounts[("Account-list S3")]
+      Reader["2. Account reader"]
+      Q1["Active accounts SQS"]
+      Retrieval["3. Case retrieval"]
+      Raw[("Raw S3")]
+      Q2["Annotation SQS"]
+      Annotation["4. Case annotation"]
+      Q3["Summary SQS"]
+      Start["5. Start execution"]
+      State["6. Step Functions Standard: summarise, classify, publish"]
+      Processed[("Processed S3")]
+      Failure["Queue DLQs and workflow failure queue"]
+      Cleanup["7. Scheduled raw cleanup"]
+      Glue["Optional Glue crawler and catalogue"]
+      Athena["Optional Athena workgroup"]
+      Results[("Athena results S3")]
+      API["Optional WAF, IAM REST API and MCP Lambda"]
+      Watch["CloudWatch, X-Ray and SNS"]
+      Daily --> Lookup --> Accounts --> Reader --> Q1 --> Retrieval
+      Retrieval --> Raw
+      Retrieval --> Q2 --> Annotation --> Raw
+      Annotation --> Q3 --> Start --> State --> Processed
+      Q1 -. redrive .-> Failure
+      Q2 -. redrive .-> Failure
+      Q3 -. redrive .-> Failure
+      State -. Catch .-> Failure
+      Daily --> Cleanup
+      Cleanup --> Raw
+      Processed --> Glue --> Athena --> Results
+      API --> Athena
+      Lookup -. telemetry .-> Watch
+      State -. telemetry .-> Watch
+      Failure -. alarms .-> Watch
+      API -. telemetry .-> Watch
+    end
+    Set --> Members
+    Retrieval -. assume role .-> Members
+    Annotation -. assume role .-> Members
+  end
+  State -- approved inference profile --> Bedrock["Amazon Bedrock global inference"]
+  API -- approved inference profile --> Bedrock
+  Client["Kiro or Claude Desktop, via SigV4 wrapper"] --> API

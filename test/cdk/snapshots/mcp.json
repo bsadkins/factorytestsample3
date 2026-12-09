@@ -1,0 +1,1210 @@
+{
+  "Resources": {
+    "McpMcpLambdaLogsB5030ADD": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "KmsKeyId": {
+          "Fn::ImportValue": "OptionalFixtureCore:ExportsOutputFnGetAttStorageKeyBAA9457BArn746704A7"
+        },
+        "LogGroupName": "/case-insights/fixture/lambda/mcp",
+        "RetentionInDays": 90
+      },
+      "UpdateReplacePolicy": "Delete",
+      "DeletionPolicy": "Delete"
+    },
+    "McpMcpLambdaExecutionRoleCA2E8F5E": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "RoleName": "CaseInsights-mcp-fixture"
+      },
+      "Metadata": {
+        "cdk_nag": {
+          "rules_to_suppress": [
+            {
+              "reason": "WC1SYXkgZW1pdHMgdHJhY2UgZGF0YSB3aXRob3V0IHJlc291cmNlLWxldmVsIGF1dGhvcml6YXRpb247IENsb3VkV2F0Y2ggbG9nIHN0cmVhbXMgYXJlIGNyZWF0ZWQgZHluYW1pY2FsbHkgb25seSBpbnNpZGUgdGhpcyBmdW5jdGlvbuKAmXMgbmFtZWQgbG9nIGdyb3VwLg==",
+              "id": "AwsSolutions-IAM5",
+              "applies_to": [
+                "Resource::*",
+                {
+                  "regex": "/^Resource::arn:.*:log-group:.*:log-stream:\\*$/"
+                }
+              ],
+              "is_reason_encoded": true
+            },
+            {
+              "reason": "Marketplace offers no resource-level scoping or product condition for ViewSubscriptions; Subscribe is product-scoped. A global profile may route to any destination Region, but the destination ARN is restricted to this model and invocation through this profile.",
+              "id": "AwsSolutions-IAM5",
+              "applies_to": [
+                "Resource::*",
+                {
+                  "regex": "/^Resource::arn:.*:bedrock:\\*::foundation-model\\/anthropic\\.claude-.*$/"
+                }
+              ]
+            },
+            {
+              "reason": "Processed partition object IDs and Athena query IDs are generated dynamically; object access is confined to those two prefixes.",
+              "id": "AwsSolutions-IAM5",
+              "applies_to": [
+                {
+                  "regex": "/^Resource::.*(?:account_number=.*\\/data\\.json|queries/.*\\*)$/"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "McpMcpLambdaExecutionRoleDefaultPolicy6A6E6148": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "logs:CreateLogStream",
+                "logs:PutLogEvents"
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":logs:us-east-1:111122223333:log-group:",
+                    {
+                      "Ref": "McpMcpLambdaLogsB5030ADD"
+                    },
+                    ":log-stream:*"
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": [
+                "aws-marketplace:ViewSubscriptions",
+                "xray:PutTelemetryRecords",
+                "xray:PutTraceSegments"
+              ],
+              "Effect": "Allow",
+              "Resource": "*"
+            },
+            {
+              "Action": [
+                "athena:GetQueryExecution",
+                "athena:GetQueryResults",
+                "athena:StartQueryExecution",
+                "athena:StopQueryExecution"
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":athena:us-east-1:111122223333:workgroup/CaseInsights-fixture"
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": "athena:GetDataCatalog",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":athena:us-east-1:111122223333:datacatalog/AwsDataCatalog"
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": [
+                "glue:BatchGetPartition",
+                "glue:GetDatabase",
+                "glue:GetPartition",
+                "glue:GetPartitions",
+                "glue:GetTable",
+                "glue:GetTables"
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":glue:us-east-1:111122223333:catalog"
+                    ]
+                  ]
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":glue:us-east-1:111122223333:database/case_insights_fixture"
+                    ]
+                  ]
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":glue:us-east-1:111122223333:table/case_insights_fixture/case_summary"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "Action": [
+                "s3:GetBucketLocation",
+                "s3:ListBucket"
+              ],
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::ImportValue": "OptionalFixtureAnalytics:ExportsOutputFnGetAttAnalyticsResultsBB93A8DCArn7AAF1928"
+                },
+                {
+                  "Fn::ImportValue": "OptionalFixtureCore:ExportsOutputFnGetAttStorageProcessedA33E9072ArnD35354BE"
+                }
+              ]
+            },
+            {
+              "Action": "s3:ListBucketMultipartUploads",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "OptionalFixtureAnalytics:ExportsOutputFnGetAttAnalyticsResultsBB93A8DCArn7AAF1928"
+              }
+            },
+            {
+              "Action": "s3:GetObject",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    {
+                      "Fn::ImportValue": "OptionalFixtureCore:ExportsOutputFnGetAttStorageProcessedA33E9072ArnD35354BE"
+                    },
+                    "/account_number=*/case_number=*/data.json"
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": [
+                "s3:AbortMultipartUpload",
+                "s3:GetObject",
+                "s3:ListMultipartUploadParts",
+                "s3:PutObject"
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    {
+                      "Fn::ImportValue": "OptionalFixtureAnalytics:ExportsOutputFnGetAttAnalyticsResultsBB93A8DCArn7AAF1928"
+                    },
+                    "/queries/*"
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": [
+                "kms:Decrypt",
+                "kms:DescribeKey",
+                "kms:GenerateDataKey"
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::ImportValue": "OptionalFixtureCore:ExportsOutputFnGetAttStorageKeyBAA9457BArn746704A7"
+              }
+            },
+            {
+              "Action": "bedrock:InvokeModel",
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":bedrock:us-east-1:111122223333:inference-profile/global.anthropic.claude-haiku-4-5-20251001-v1:0"
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": "bedrock:InvokeModel",
+              "Condition": {
+                "StringEquals": {
+                  "bedrock:InferenceProfileArn": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":bedrock:us-east-1:111122223333:inference-profile/global.anthropic.claude-haiku-4-5-20251001-v1:0"
+                      ]
+                    ]
+                  }
+                }
+              },
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":bedrock:*::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0"
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": [
+                "bedrock:InvokeModel",
+                "bedrock:InvokeModelWithResponseStream"
+              ],
+              "Effect": "Deny",
+              "NotResource": [
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":bedrock:us-east-1:111122223333:inference-profile/global.anthropic.claude-haiku-4-5-20251001-v1:0"
+                    ]
+                  ]
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":bedrock:*::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "Action": [
+                "bedrock:InvokeModel",
+                "bedrock:InvokeModelWithResponseStream"
+              ],
+              "Condition": {
+                "StringNotEqualsIfExists": {
+                  "bedrock:InferenceProfileArn": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":bedrock:us-east-1:111122223333:inference-profile/global.anthropic.claude-haiku-4-5-20251001-v1:0"
+                      ]
+                    ]
+                  }
+                }
+              },
+              "Effect": "Deny",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":bedrock:*::foundation-model/anthropic.claude-haiku-4-5-20251001-v1:0"
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": "aws-marketplace:Subscribe",
+              "Condition": {
+                "ForAnyValue:StringEquals": {
+                  "aws-marketplace:ProductId": [
+                    "prod-xdkflymybwmvi"
+                  ]
+                }
+              },
+              "Effect": "Allow",
+              "Resource": "*"
+            },
+            {
+              "Action": "aws-marketplace:Subscribe",
+              "Condition": {
+                "ForAnyValue:StringNotEquals": {
+                  "aws-marketplace:ProductId": [
+                    "prod-xdkflymybwmvi"
+                  ]
+                }
+              },
+              "Effect": "Deny",
+              "Resource": "*"
+            },
+            {
+              "Action": "aws-marketplace:Subscribe",
+              "Condition": {
+                "Null": {
+                  "aws-marketplace:ProductId": "true"
+                }
+              },
+              "Effect": "Deny",
+              "Resource": "*"
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "PolicyName": "McpMcpLambdaExecutionRoleDefaultPolicy6A6E6148",
+        "Roles": [
+          {
+            "Ref": "McpMcpLambdaExecutionRoleCA2E8F5E"
+          }
+        ]
+      },
+      "Metadata": {
+        "cdk_nag": {
+          "rules_to_suppress": [
+            {
+              "reason": "WC1SYXkgZW1pdHMgdHJhY2UgZGF0YSB3aXRob3V0IHJlc291cmNlLWxldmVsIGF1dGhvcml6YXRpb247IENsb3VkV2F0Y2ggbG9nIHN0cmVhbXMgYXJlIGNyZWF0ZWQgZHluYW1pY2FsbHkgb25seSBpbnNpZGUgdGhpcyBmdW5jdGlvbuKAmXMgbmFtZWQgbG9nIGdyb3VwLg==",
+              "id": "AwsSolutions-IAM5",
+              "applies_to": [
+                "Resource::*",
+                {
+                  "regex": "/^Resource::arn:.*:log-group:.*:log-stream:\\*$/"
+                }
+              ],
+              "is_reason_encoded": true
+            },
+            {
+              "reason": "Marketplace offers no resource-level scoping or product condition for ViewSubscriptions; Subscribe is product-scoped. A global profile may route to any destination Region, but the destination ARN is restricted to this model and invocation through this profile.",
+              "id": "AwsSolutions-IAM5",
+              "applies_to": [
+                "Resource::*",
+                {
+                  "regex": "/^Resource::arn:.*:bedrock:\\*::foundation-model\\/anthropic\\.claude-.*$/"
+                }
+              ]
+            },
+            {
+              "reason": "Processed partition object IDs and Athena query IDs are generated dynamically; object access is confined to those two prefixes.",
+              "id": "AwsSolutions-IAM5",
+              "applies_to": [
+                {
+                  "regex": "/^Resource::.*(?:account_number=.*\\/data\\.json|queries/.*\\*)$/"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "McpMcpLambdaFunction4CF18AE5": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Architectures": [
+          "x86_64"
+        ],
+        "Code": {
+          "S3Bucket": "cdk-hnb659fds-assets-111122223333-us-east-1",
+          "S3Key": "<asset>.zip"
+        },
+        "Environment": {
+          "Variables": {
+            "ATHENA_DATABASE": "case_insights_fixture",
+            "ATHENA_WORKGROUP": "CaseInsights-fixture",
+            "BEDROCK_MODEL_ID": "global.anthropic.claude-haiku-4-5-20251001-v1:0",
+            "BEDROCK_MAX_TOKENS": "1000",
+            "MCP_CORS_ALLOWED_ORIGINS": "[]",
+            "POWERTOOLS_METRICS_NAMESPACE": "CaseInsights/fixture",
+            "POWERTOOLS_SERVICE_NAME": "mcp",
+            "POWERTOOLS_TRACER_CAPTURE_RESPONSE": "false",
+            "POWERTOOLS_TRACER_CAPTURE_ERROR": "false"
+          }
+        },
+        "FunctionName": "Lambda-Mcp-fixture",
+        "Handler": "handler.handler",
+        "Layers": [
+          {
+            "Fn::ImportValue": "OptionalFixtureCore:ExportsOutputRefLayersCommon95D0F8FB7F9154C6"
+          },
+          {
+            "Fn::ImportValue": "OptionalFixtureCore:ExportsOutputRefLayersPrompts7D7EFE893A55114A"
+          }
+        ],
+        "LoggingConfig": {
+          "LogGroup": {
+            "Ref": "McpMcpLambdaLogsB5030ADD"
+          }
+        },
+        "MemorySize": 512,
+        "ReservedConcurrentExecutions": 20,
+        "Role": {
+          "Fn::GetAtt": [
+            "McpMcpLambdaExecutionRoleCA2E8F5E",
+            "Arn"
+          ]
+        },
+        "Runtime": "python3.12",
+        "Timeout": 27,
+        "TracingConfig": {
+          "Mode": "Active"
+        }
+      },
+      "DependsOn": [
+        "McpMcpLambdaExecutionRoleDefaultPolicy6A6E6148",
+        "McpMcpLambdaExecutionRoleCA2E8F5E"
+      ],
+      "Metadata": {
+        "cdk_nag": {
+          "rules_to_suppress": [
+            {
+              "reason": "Python 3.12 is the required maintained Lambda runtime; lint, types, tests and the containerless lock target Python 3.12.",
+              "id": "AwsSolutions-L1"
+            },
+            {
+              "reason": "Synchronous callers have their own failure routing, and SQS consumers use their source queue redrive policy.",
+              "id": "AwsSolutions-L4"
+            }
+          ]
+        }
+      }
+    },
+    "McpAccessLogs71EB15DD": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "KmsKeyId": {
+          "Fn::ImportValue": "OptionalFixtureCore:ExportsOutputFnGetAttStorageKeyBAA9457BArn746704A7"
+        },
+        "LogGroupName": "/case-insights/fixture/mcp-access",
+        "RetentionInDays": 90
+      },
+      "UpdateReplacePolicy": "Delete",
+      "DeletionPolicy": "Delete"
+    },
+    "McpAccessLogsRole6892ECF5": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "apigateway.amazonaws.com"
+              }
+            }
+          ],
+          "Version": "2012-10-17"
+        }
+      },
+      "UpdateReplacePolicy": "Retain",
+      "DeletionPolicy": "Retain"
+    },
+    "McpAccessLogsRolePolicy193CCE56": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "logs:CreateLogStream",
+                "logs:DescribeLogStreams",
+                "logs:FilterLogEvents",
+                "logs:GetLogEvents",
+                "logs:PutLogEvents"
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":logs:us-east-1:111122223333:log-group:/case-insights/*/mcp-access:*"
+                  ]
+                ]
+              }
+            },
+            {
+              "Action": "logs:DescribeLogGroups",
+              "Effect": "Allow",
+              "Resource": "*"
+            }
+          ],
+          "Version": "2012-10-17"
+        },
+        "PolicyName": "McpAccessLogsRolePolicy193CCE56",
+        "Roles": [
+          {
+            "Ref": "McpAccessLogsRole6892ECF5"
+          }
+        ]
+      },
+      "UpdateReplacePolicy": "Retain",
+      "DeletionPolicy": "Retain",
+      "Metadata": {
+        "cdk_nag": {
+          "rules_to_suppress": [
+            {
+              "reason": "DescribeLogGroups has no resource-level scope. API Gateway uses a shared account-level role that can only write Case Insights access log streams, across deployment IDs.",
+              "id": "AwsSolutions-IAM5"
+            }
+          ]
+        }
+      }
+    },
+    "McpAccountLogging99005A0D": {
+      "Type": "AWS::ApiGateway::Account",
+      "Properties": {
+        "CloudWatchRoleArn": {
+          "Fn::GetAtt": [
+            "McpAccessLogsRole6892ECF5",
+            "Arn"
+          ]
+        }
+      },
+      "DependsOn": [
+        "McpAccessLogsRolePolicy193CCE56"
+      ],
+      "UpdateReplacePolicy": "Retain",
+      "DeletionPolicy": "Retain"
+    },
+    "McpApi2F39B1D0": {
+      "Type": "AWS::ApiGateway::RestApi",
+      "Properties": {
+        "EndpointConfiguration": {
+          "Types": [
+            "REGIONAL"
+          ]
+        },
+        "Name": "CaseInsights-Mcp-fixture",
+        "Policy": {
+          "Statement": [
+            {
+              "Action": "execute-api:Invoke",
+              "Condition": {
+                "StringNotEqualsIfExists": {
+                  "aws:PrincipalOrgID": "o-fixture0000"
+                }
+              },
+              "Effect": "Deny",
+              "Principal": {
+                "AWS": "*"
+              },
+              "Resource": "execute-api:/v1/POST/mcp"
+            },
+            {
+              "Action": "execute-api:Invoke",
+              "Condition": {
+                "ArnNotEqualsIfExists": {
+                  "aws:PrincipalArn": [
+                    "arn:aws:iam::111122223333:role/FixtureMcpCaller"
+                  ]
+                }
+              },
+              "Effect": "Deny",
+              "Principal": {
+                "AWS": "*"
+              },
+              "Resource": "execute-api:/v1/POST/mcp"
+            },
+            {
+              "Action": "execute-api:Invoke",
+              "Condition": {
+                "StringEquals": {
+                  "aws:PrincipalOrgID": "o-fixture0000"
+                },
+                "ArnEquals": {
+                  "aws:PrincipalArn": [
+                    "arn:aws:iam::111122223333:role/FixtureMcpCaller"
+                  ]
+                }
+              },
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": "*"
+              },
+              "Resource": "execute-api:/v1/POST/mcp"
+            }
+          ],
+          "Version": "2012-10-17"
+        }
+      },
+      "Metadata": {
+        "cdk_nag": {
+          "rules_to_suppress": [
+            {
+              "reason": "MCP JSON-RPC has method-specific schemas, validated in Lambda; WAF and Lambda independently enforce the request body cap.",
+              "id": "AwsSolutions-APIG2"
+            }
+          ]
+        }
+      }
+    },
+    "McpApiDeployment05970CA02af7ad5aa5eb41e9d4cf793202c26d46": {
+      "Type": "AWS::ApiGateway::Deployment",
+      "Properties": {
+        "Description": "Automatically created by the RestApi construct",
+        "RestApiId": {
+          "Ref": "McpApi2F39B1D0"
+        }
+      },
+      "DependsOn": [
+        "McpApimcpPOSTB1D13BAD",
+        "McpApimcpAC878746"
+      ],
+      "Metadata": {
+        "aws:cdk:do-not-refactor": true
+      }
+    },
+    "McpApiDeploymentStagev1F5420CEF": {
+      "Type": "AWS::ApiGateway::Stage",
+      "Properties": {
+        "AccessLogSetting": {
+          "DestinationArn": {
+            "Fn::GetAtt": [
+              "McpAccessLogs71EB15DD",
+              "Arn"
+            ]
+          },
+          "Format": "{\"requestId\":\"$context.extendedRequestId\",\"timestamp\":\"$context.requestTimeEpoch\",\"status\":\"$context.status\",\"method\":\"$context.httpMethod\",\"latencyMs\":\"$context.responseLatency\",\"responseBytes\":\"$context.responseLength\"}"
+        },
+        "CacheClusterEnabled": false,
+        "DeploymentId": {
+          "Ref": "McpApiDeployment05970CA02af7ad5aa5eb41e9d4cf793202c26d46"
+        },
+        "MethodSettings": [
+          {
+            "DataTraceEnabled": false,
+            "HttpMethod": "*",
+            "LoggingLevel": "OFF",
+            "MetricsEnabled": true,
+            "ResourcePath": "/*",
+            "ThrottlingBurstLimit": 10,
+            "ThrottlingRateLimit": 5
+          }
+        ],
+        "RestApiId": {
+          "Ref": "McpApi2F39B1D0"
+        },
+        "StageName": "v1",
+        "TracingEnabled": true
+      },
+      "DependsOn": [
+        "McpAccountLogging99005A0D"
+      ],
+      "Metadata": {
+        "cdk_nag": {
+          "rules_to_suppress": [
+            {
+              "reason": "Encrypted access logs record required metadata. Execution logging is disabled to avoid logging raw SQL, PII, and prompt data in service-managed log groups.",
+              "id": "AwsSolutions-APIG6"
+            },
+            {
+              "reason": "A regional WAF ACL is explicitly associated with the v1 stage using CloudFormation.",
+              "id": "AwsSolutions-APIG3"
+            }
+          ]
+        }
+      }
+    },
+    "McpApimcpAC878746": {
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": {
+          "Fn::GetAtt": [
+            "McpApi2F39B1D0",
+            "RootResourceId"
+          ]
+        },
+        "PathPart": "mcp",
+        "RestApiId": {
+          "Ref": "McpApi2F39B1D0"
+        }
+      }
+    },
+    "McpApimcpPOSTApiPermissionOptionalFixtureMcpApi43FE88A0POSTmcpFCCDA684": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "McpMcpLambdaFunction4CF18AE5",
+            "Arn"
+          ]
+        },
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition"
+              },
+              ":execute-api:us-east-1:111122223333:",
+              {
+                "Ref": "McpApi2F39B1D0"
+              },
+              "/",
+              {
+                "Ref": "McpApiDeploymentStagev1F5420CEF"
+              },
+              "/POST/mcp"
+            ]
+          ]
+        }
+      }
+    },
+    "McpApimcpPOSTB1D13BAD": {
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "AuthorizationType": "AWS_IAM",
+        "HttpMethod": "POST",
+        "Integration": {
+          "IntegrationHttpMethod": "POST",
+          "TimeoutInMillis": 28000,
+          "Type": "AWS_PROXY",
+          "Uri": {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition"
+                },
+                ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+                {
+                  "Fn::GetAtt": [
+                    "McpMcpLambdaFunction4CF18AE5",
+                    "Arn"
+                  ]
+                },
+                "/invocations"
+              ]
+            ]
+          }
+        },
+        "ResourceId": {
+          "Ref": "McpApimcpAC878746"
+        },
+        "RestApiId": {
+          "Ref": "McpApi2F39B1D0"
+        }
+      },
+      "Metadata": {
+        "cdk_nag": {
+          "rules_to_suppress": [
+            {
+              "reason": "MCP uses IAM SigV4 instead of Cognito; the resource policy denies callers outside the configured organisation and IAM ARN allowlist.",
+              "id": "AwsSolutions-COG4"
+            }
+          ]
+        }
+      }
+    },
+    "McpWebAcl6C7B2E83": {
+      "Type": "AWS::WAFv2::WebACL",
+      "Properties": {
+        "AssociationConfig": {
+          "RequestBody": {
+            "API_GATEWAY": {
+              "DefaultSizeInspectionLimit": "KB_32"
+            }
+          }
+        },
+        "CustomResponseBodies": {
+          "TooLarge": {
+            "Content": "{\"error\":\"Request exceeds 32 KiB.\"}",
+            "ContentType": "APPLICATION_JSON"
+          }
+        },
+        "DefaultAction": {
+          "Allow": {}
+        },
+        "Name": "CaseInsights-Mcp-fixture",
+        "Rules": [
+          {
+            "Action": {
+              "Block": {
+                "CustomResponse": {
+                  "CustomResponseBodyKey": "TooLarge",
+                  "ResponseCode": 413
+                }
+              }
+            },
+            "Name": "BodyLimit",
+            "Priority": 0,
+            "Statement": {
+              "SizeConstraintStatement": {
+                "ComparisonOperator": "GT",
+                "FieldToMatch": {
+                  "Body": {
+                    "OversizeHandling": "MATCH"
+                  }
+                },
+                "Size": 32768,
+                "TextTransformations": [
+                  {
+                    "Priority": 0,
+                    "Type": "NONE"
+                  }
+                ]
+              }
+            },
+            "VisibilityConfig": {
+              "CloudWatchMetricsEnabled": true,
+              "MetricName": "BodyLimit",
+              "SampledRequestsEnabled": false
+            }
+          },
+          {
+            "Action": {
+              "Block": {}
+            },
+            "Name": "IpRateLimit",
+            "Priority": 1,
+            "Statement": {
+              "RateBasedStatement": {
+                "AggregateKeyType": "IP",
+                "EvaluationWindowSec": 300,
+                "Limit": 300
+              }
+            },
+            "VisibilityConfig": {
+              "CloudWatchMetricsEnabled": true,
+              "MetricName": "IpRateLimit",
+              "SampledRequestsEnabled": false
+            }
+          },
+          {
+            "Name": "AwsCommon",
+            "OverrideAction": {
+              "None": {}
+            },
+            "Priority": 2,
+            "Statement": {
+              "ManagedRuleGroupStatement": {
+                "Name": "AWSManagedRulesCommonRuleSet",
+                "RuleActionOverrides": [
+                  {
+                    "ActionToUse": {
+                      "Count": {}
+                    },
+                    "Name": "SizeRestrictions_BODY"
+                  }
+                ],
+                "VendorName": "AWS"
+              }
+            },
+            "VisibilityConfig": {
+              "CloudWatchMetricsEnabled": true,
+              "MetricName": "AwsCommon",
+              "SampledRequestsEnabled": false
+            }
+          }
+        ],
+        "Scope": "REGIONAL",
+        "VisibilityConfig": {
+          "CloudWatchMetricsEnabled": true,
+          "MetricName": "CaseInsights-Mcp-fixture",
+          "SampledRequestsEnabled": false
+        }
+      }
+    },
+    "McpStageAcl543104AF": {
+      "Type": "AWS::WAFv2::WebACLAssociation",
+      "Properties": {
+        "ResourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition"
+              },
+              ":apigateway:us-east-1::/restapis/",
+              {
+                "Ref": "McpApi2F39B1D0"
+              },
+              "/stages/v1"
+            ]
+          ]
+        },
+        "WebACLArn": {
+          "Fn::GetAtt": [
+            "McpWebAcl6C7B2E83",
+            "Arn"
+          ]
+        }
+      },
+      "DependsOn": [
+        "McpApiDeploymentStagev1F5420CEF"
+      ]
+    },
+    "McpAuthenticationFailuresE4498E76": {
+      "Type": "AWS::Logs::MetricFilter",
+      "Properties": {
+        "FilterPattern": "{ ($.status = \"401\") || ($.status = \"403\") }",
+        "LogGroupName": {
+          "Ref": "McpAccessLogs71EB15DD"
+        },
+        "MetricTransformations": [
+          {
+            "MetricName": "McpAuthFailures",
+            "MetricNamespace": "CaseInsights/fixture",
+            "MetricValue": "1"
+          }
+        ]
+      }
+    },
+    "McpAuthFailures48A30E09": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "OptionalFixtureCore:ExportsOutputRefObservabilityAlarms72EB291A55581844"
+          }
+        ],
+        "AlarmName": "CaseInsights-Mcp-AuthFailures-fixture",
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "EvaluationPeriods": 1,
+        "MetricName": "McpAuthFailures",
+        "Namespace": "CaseInsights/fixture",
+        "Period": 300,
+        "Statistic": "Sum",
+        "Threshold": 1,
+        "TreatMissingData": "notBreaching"
+      }
+    },
+    "McpGatewayErrors8EC60BE1": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "OptionalFixtureCore:ExportsOutputRefObservabilityAlarms72EB291A55581844"
+          }
+        ],
+        "AlarmName": "CaseInsights-Mcp-GatewayErrors-fixture",
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "Dimensions": [
+          {
+            "Name": "ApiName",
+            "Value": "CaseInsights-Mcp-fixture"
+          },
+          {
+            "Name": "Stage",
+            "Value": "v1"
+          }
+        ],
+        "EvaluationPeriods": 1,
+        "MetricName": "5XXError",
+        "Namespace": "AWS/ApiGateway",
+        "Period": 300,
+        "Statistic": "Sum",
+        "Threshold": 1,
+        "TreatMissingData": "notBreaching"
+      }
+    },
+    "McpLambdaErrors3D4173A8": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "OptionalFixtureCore:ExportsOutputRefObservabilityAlarms72EB291A55581844"
+          }
+        ],
+        "AlarmName": "CaseInsights-Mcp-LambdaErrors-fixture",
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "Dimensions": [
+          {
+            "Name": "FunctionName",
+            "Value": "Lambda-Mcp-fixture"
+          }
+        ],
+        "EvaluationPeriods": 1,
+        "MetricName": "Errors",
+        "Namespace": "AWS/Lambda",
+        "Period": 300,
+        "Statistic": "Sum",
+        "Threshold": 1,
+        "TreatMissingData": "notBreaching"
+      }
+    },
+    "McpToolErrorsD1996BFF": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Fn::ImportValue": "OptionalFixtureCore:ExportsOutputRefObservabilityAlarms72EB291A55581844"
+          }
+        ],
+        "AlarmName": "CaseInsights-Mcp-ToolErrors-fixture",
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "EvaluationPeriods": 1,
+        "MetricName": "McpErrors",
+        "Namespace": "CaseInsights/fixture",
+        "Period": 300,
+        "Statistic": "Sum",
+        "Threshold": 3,
+        "TreatMissingData": "notBreaching"
+      }
+    }
+  },
+  "Outputs": {
+    "McpApiEndpointAC247CA1": {
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "https://",
+            {
+              "Ref": "McpApi2F39B1D0"
+            },
+            ".execute-api.us-east-1.",
+            {
+              "Ref": "AWS::URLSuffix"
+            },
+            "/",
+            {
+              "Ref": "McpApiDeploymentStagev1F5420CEF"
+            },
+            "/"
+          ]
+        ]
+      }
+    },
+    "McpEndpoint": {
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "https://",
+            {
+              "Ref": "McpApi2F39B1D0"
+            },
+            ".execute-api.us-east-1.",
+            {
+              "Ref": "AWS::URLSuffix"
+            },
+            "/",
+            {
+              "Ref": "McpApiDeploymentStagev1F5420CEF"
+            },
+            "/mcp"
+          ]
+        ]
+      }
+    },
+    "McpInvokeArn": {
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "arn:",
+            {
+              "Ref": "AWS::Partition"
+            },
+            ":execute-api:us-east-1:111122223333:",
+            {
+              "Ref": "McpApi2F39B1D0"
+            },
+            "/v1/POST/mcp"
+          ]
+        ]
+      }
+    }
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Type": "AWS::SSM::Parameter::Value<String>",
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+    }
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5"
+                  ],
+                  {
+                    "Ref": "BootstrapVersion"
+                  }
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+        }
+      ]
+    }
+  }
+}

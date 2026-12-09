@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "case-insights": {
+      "command": "/absolute/path/to/factorytestsample3/.venv/bin/python",
+      "args": [
+        "/absolute/path/to/factorytestsample3/scripts/mcp_aws_client.py"
+      ],
+      "env": {
+        "MCP_SERVER_URL": "https://<api-id>.execute-api.<region>.amazonaws.com/v1/mcp",
+        "AWS_REGION": "<region>",
+        "AWS_PROFILE": "<profile>"
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "annotation": {
+    "subject": "Intermittent rejections during synthetic inventory import",
+    "serviceCode": "example-inventory",
+    "categoryCode": "synthetic-request-limits",
+    "communications": [
+      {
+        "body": "The application calls a synthetic inventory API during a scheduled import. Some updates were rejected once parallel workers exceeded a stable per-second threshold. Retries made the busiest interval worse."
+      },
+      {
+        "body": "Support reviewed rate-limit responses and recommended limiting concurrency and adding bounded jitter to retries. The team applied the changes and verified that the next scheduled import completed without rate-limit responses."
+      }
+    ]
+  },
+  "summary": "The application exhausted its configured request allowance while calling the synthetic inventory API during a scheduled import, causing intermittent updates to be rejected. Service telemetry showed repeated rate-limit responses when parallel workers exceeded a stable per-second threshold, with retries increasing pressure during the busiest interval. Support reviewed the request pattern and suggested limiting concurrency and adding bounded jitter to retry delays so requests would be spread across the available capacity. The team applied those changes and verified that the next scheduled import completed without rate-limit responses.",
+  "alternateAnnotation": {
+    "subject": "Synthetic compute placement unavailable in one zone",
+    "serviceCode": "example-compute",
+    "categoryCode": "example-allocation",
+    "communications": [
+      {
+        "body": "The launch of a batch of synthetic compute instances failed with an insufficient capacity message. The deployment was pinned to a single zone and instance family. Existing instances were unaffected."
+      },
+      {
+        "body": "Support confirmed a capacity allocation constraint for the request, not a service quota. The team configured alternative zones and instance types, retried the launch and confirmed the batch became healthy."
+      }
+    ]
+  }
+}

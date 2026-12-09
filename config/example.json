@@ -1,0 +1,27 @@
+{
+  "uniqueId": "example",
+  "orgId": "o-example0000",
+  "managementAccountId": "111122223333",
+  "region": "us-east-1",
+  "environment": "prod",
+  "enableAnalytics": true,
+  "enableMcp": false,
+  "memberRoleTargets": ["r-demo"],
+  "bedrockModelId": "global.anthropic.claude-haiku-4-5-20251001-v1:0",
+  "bedrockMaxTokens": 1000,
+  "bedrockMaxConcurrency": 5,
+  "lookbackMonths": 12,
+  "rawRetentionDays": 30,
+  "logRetentionDays": 90,
+  "alarmEmail": "case-insights@example.com",
+  "mcpAllowedPrincipals": [],
+  "mcpCorsAllowedOrigins": [],
+  "athenaBytesScannedCutoff": 1073741824,
+  "cleanupMinAgeDays": 16,
+  "maxReceiveCount": 5,
+  "schedules": {
+    "accountLookup": "cron(0 0 * * ? *)",
+    "cleanup": "cron(0 6 * * ? *)",
+    "crawler": "cron(0 9 * * ? *)"
+  }
+}
